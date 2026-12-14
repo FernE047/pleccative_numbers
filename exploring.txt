@@ -1,0 +1,435 @@
+NORMAL on addition
+
++ 1 + 1 = + 2
++ 1 - 1 = 0
+- 1 - 1 = - 2
+
+Pleccative on addition
+
++ 1 | 1 = 0
+- 1 | 1 = 0
+| 1 | 1 = | 2
+
+NORMAL on multiplication
+
++ 1 * + 1 = + 1
++ 1 * - 1 = - 1
+- 1 * - 1 = | 1
+
+Pleccative on multiplication
+
++ 1 * | 1 = | 1
+- 1 * | 1 = + 1
+| 1 * | 1 = - 1
+
+then on this system, there ARE sqrt(-x) without the complexes
+
+sqrt(-1) = | 1
+sqrt(-4) = | 2
+
+let's solve some equations
+
++ x + 9 = | 2
++ x + 9 - 9 = | 2 - 9
++ x = - 7
+
++ x + 9 | 9 = | 2 | 9
++ x = | 11
+
+so x = -7 or 11. but also we can simplify this answer as "| 2 -|9" where we start at 2 and then pull 9 towards negatives or pleccatives
+
+1 degree equations can have 2 solutions in this system
+
++ 9 | x = - 3 <- BRANCH A
++ 9 | x + x = -3 + x <- SOLVE A-1
++ 9 = + x - 3 <- BRANCH A-1
++ 9 + 3 = + x - 3 + 3 <- SOLVE A-1-1
++ 12 = + x <- SOLUTION A-1-1
++ 9 | 3 = x - 3 | 3 <- SOLVE A-1-2
++ 6 = x <- SOLUTION A-1-2 ??
+
++ 9 | x - x = - 3 - x
++ 9 = - x - 3
++ 9 + x = - x - 3 + x
++ 9 + x = - 3
++ x = - 12 <- SOLUTION A-2-1
++ x = | 6 <- SOLUTION A-2-2
+
+no solutions???
+
+maybe multiplication table is wrong. first things first, simplify problem to what is | x and then solve for x.
+
++ 9 | x = - 3
++ 9 | x - 9 = - 3 - 9
+| x = - 12 ok
+or
++ 9 | x | 9 = - 3 | 9
+| x = | 6 not ok, because then:
++ 9 | 6 = - 3
+and we would get
++ 3 = - 3 🤢
+
+okay, but we look at the first example where + x + 9 = | 2, we get solutions + x = - 7 and + x = | 11, however + x = - 7 gives us + 2 = | 2 and it's also wrong.
+
+theory. maybe the zeroes work different, what if zeroes get signs, here for start I will use 0 with the signs that participate in the decision for making it.
+
++ 1 - 1 = (0+-)
++ 1 | 1 = (0|+)
+- 1 | 1 = (0|-)
+
+then on normal arithmetic:
+
++ x - 2 = + 7
++ x - 2 + 2 = + 7 + 2
+(0-+) + x = + 9 and it's right because ignoring (0-+) we get + x = + 9
+
+but if we try
+
+
++ x - 2 = + 7
++ x - 2 | 2 = + 7 | 2
+(0|-) + x = + 5 is wrong because + x = + 5 gives us + 3 = + 7 
+
+MAYBE
+
+(0|-) + x = undefined
+(0|+) - x = undefined
+(0-+) | x = undefined
+
+but then
+
+(0|-) + x = + 5
+| 1 - 1 + x = + 5
+| 1 - 1 + x = + 5 + 2
+
+yeah that feels wrong too.
+
+WHAT IF we can only cut zeroes IF there's the same zero on both sides??
+
++ x - 2 = + 7
++ x - 2 | 2 = + 7 | 2
++ x (0|-) = + 9 - 2 | 2
++ x (0|-) = + 9 (0|-)
++ x = + 9
+
+it works, but it wouldn't work if we evaluate the + 7 | 2 and then create a (0|-) by using ones. see:
+
++ x - 2 = + 7
++ x - 2 | 2 = + 7 | 2
++ x (0|-) = + 5
++ x (0|-) = + 7 | 1 - 1
++ x (0|-) = + 7 (0|-)
++ x != + 7
+
+new theory: zeroes have degree. to cut they must have the same sign and degree
+so (2|-) is a second degree zero from pleccative and negative. and (1|-) a one degree zero
+fixing the first and second attempt we have:
+
++ x - 2 = + 7
++ x - 2 | 2 = + 7 | 2
++ x (2|-) = + 9 - 2 | 2
++ x (2|-) = + 9 (2|-)
++ x = + 9 ok
+
++ x - 2 = + 7
++ x - 2 | 2 = + 7 | 2
++ x (2|-) = + 5
++ x (2|-) = + 7 | 1 - 1
++ x (2|-) = + 7 (1|-)
++ x (2|-) = + 9 | 1 - 1 (1|-)
++ x (2|-) = + 9 (1|-) (1|-)
++ x (2|-) = + 9 (2|-)
++ x = + 9 ok
+
+but then how about the normal case?
+
++ x - 2 = + 7
++ x - 2 + 2 = + 7 + 2
+(2-+) + x = + 9 - 2 + 2
+(2-+) + x = + 9 (2-+)
++ x = + 9 ok
+
+this solves problems with ANY 1 degree equations?
+
++ 9 | x = - 3
++ 9 | x = - 3
++ 9 | 9 | x = - 3 | 9
+(9|+) | x = - 12 + 9 | 9
+(9|+) | x = - 12 (9|+)
+| x = - 12
+but if | x = - 12 what is + x? or - x?
+
+{| x = - 12} * - 1
++ x = | 12
++ 9 | | 12 = - 3
++ 9 - 12 = - 3
+- 3 = - 3 ok
+
+agora alguns exercicios para testar os limites dos plecativos
+
+1.
+
+3x * |7 - 2x = 19
+|21x - 2x = 19
+(|21-2)*x = 19
+|19*x = 19
+x = 19/(|19)
+x = -19/19
+x = -1
+
+prova real:
+
+3*(-1)*(|7)+(-2)*(-1)=19
+3*(+7)+(|2) = 19
++21|2 = 19
+19 = 19
+
+2.
+
+5*(x|3) - 2x = 31
+5x | 15 - 2x = 31
+(5-2)x | 15 = 31
+3x | 15 = 31
+3x | 15 - 15 = 31 - 15
+3x | 15 - 15 = 46 | 15 - 15
+3x = 46
+x = 46/3
+
+prova real:
+
+5*(46/3|3) - 2*46/3 = 31
+5*(46/3|9/3) - 92/3 = 31
+5*(46|9)/3 - 92/3 = 31
+5*37/3 - 92/3 = 31
+185/3 - 92/3 = 31
+(185 - 92)/3 = 31
+93/3 = 31
+31 = 31
+
+3.
+
+4(x + 2) | 3(x | 1) = 30
+4x + 8 | 3x - 3 = 30
+x + 5 = 30
+x + 5 - 5 = 25 + 5 - 5
+x = 25
+
+prova real:
+
+4 (25 + 2) | 3(25 | 1) = 30
+4 * 27 | 3 * 24 = 30
+108 | 72 = 30
+36 = 30
+
+4 (25 + 2) | 3(25 | 1) = 30
+100 + 8 | 75 - 3 = 30
+
+a what?
+
+okay, I just realized this system isn't associative when the 3 signs show up in the same expression or equations.
+
+(4-5)|2 = -1|2 = |1
+4(-5|2) = 4-3 = +1
+
+(a-b)|c != a(-b|c)
+
+lemme try to approach the question 3 by not moving the factors
+
+3.
+
+4(x + 2) | 3(x | 1) = 30
+4x + 8 | 3x - 3 = 30
+4x + 8 | 3x - 3 + 3 = 33 - 3 + 3
+4x + 8 | 3x = 33
+
+then it become associative??? let's try
+
+x + 8 = 33
+x + 8 - 8 = 25 + 8 - 8
+x = 25
+
+nope
+
+4x + 8 | 3x - 3x = 33 - 3x  <---  33 = a | 3x
+4x + 8 | 3x - 3x = a | 3x - 3x
+4x + 8 = a  <---  a = b + 8
+4x + 8 - 8 = b + 8 - 8
+4x = b
+x = b/4
+
+33 = 4x + 8 | 3x
+
+x = 1 -> 9
+x = 10 -> 48 | 30 -> 18
+x = 30 -> 128 | 90 -> 38
+x = 25 -> 33
+
+WAIT
+
+4(x + 2) | 3(x | 1) != 4x + 8 | 3x - 3
+x = 25 -> 36
+x = 24 -> 4*26 | 3*23 -> 104 | 69 -> 35
+x = 20 -> 4*22 | 3*19 -> 31
+x = 19 -> 4*21 | 3*18 -> 30
+
+4x + 8 | 3x - 8 = 27 - 8
+4x | 3x = 19 + 8 - 8
+x = 19
+
+actually:
+
+4(x + 2) | 3(x | 1) = 30
+4x + 8 | 3x - 3 = 30
+4x + 8 | 3x - 3 | 3 = 27 + 3 | 3
+4x + 8 | 3x = 27
+4x + 8 | 3x - 8 = 27 - 8
+4x + 8 | 3x - 8 = 19 + 8 - 8
+4x | 3x = 19
+x = 19
+
+SO
+
+new theory, to move terms to left you need to take consideration the signs it pass and multiply accordingly
+on the steps 4x + 8 | 3x - 3, we can't 8 - 3 = 5, because we actually 8 | - 3 = 5; and | - = + so 8 + 3 = 11
+4x + 11 | 3x
+while 4x | 3x can happen because there's only a plus at the middle, and pluses are neutral 4x + | 3x = 4x | 3x = x
+x + 11 = 30
+x + 11 - 11 = 19 + 11 - 11
+x = 19
+
+aqnd that's why 4x + 8 | 3x - 3 | 3 = 27 + 3 | 3 you can cut -3 and +3 from each side, because that -3 is actually +3
+
+awesome. math saved :)
+
+now back to exercises
+
+4.
+
+7x - 3(2x|5) = 26
+7x - 6x + 15 = 26
+x + 15 = 26
+x + 15 - 15 = 11 + 15 - 15
+x = 11
+
+prova real
+
+77 - 3(22|5) = 26
+77 - 3*17 = 26
+77 - 51 = 26
+26 = 26
+
+5.
+
+2(3x - 4) | 5(x - 2) = 28
+6x - 8 | 5x + 10 = 28
+6x | 2 | 5x = 28
+x | 2 = 28
+x | 2 + 2 = 30 | 2 + 2
+x | 2 + 2 = 30 | 2 + 2
+x = 30
+
+prova real
+
+2(3*30 - 4) | 5(30 - 2) = 28
+2(90 - 4) | 5(28) = 28
+2(84) | 140 = 28
+168 | 140 = 28
+28 = 28
+
+6.
+
+3(2x | (x | 4)) | 5 = - 32
+3(2x | x - 4) | 5 = - 32
+3(x - 4) | 5 = - 32
+3x - 12 | 5 = - 32
+3x - 7 = - 25 - 7
+3x = - 25
+x = -25/3 = -8,3\
+
+prova real
+
+3(2(-8,3\) | (-8,3\ | 4)) | 5 = - 32
+3(-16,6\ | - 4,3\) | 5 = - 32
+3(-16,6\ + 4,3\) | 5 = - 32
+3(-12,3\) | 5 = - 32
+- 37 | 5 = - 32
+- 32 = - 32
+
+7.
+
+2(3x | (4 | (x | 2))) = | 40
+2(3x | (4 | x - 2)) = | 40
+2(3x | (6 | x)) = | 40
+2(3x | 6 - x) = | 40
+2(4x | 6) = | 40
+8x | 12 = | 40
+8x | 12 = | 28 | 12
+8x = | 28
+x = | 28/8
+x = | 7/2
+
+prova real
+
+2(3(| 7/2) | (4 | (| 7/2 | 2))) = | 40
+2(| 21/2 | (4 | 11/2)) = | 40
+2(| 21/2 | (| 3/2)) = | 40
+2(| 21/2 - 3/2) = | 40
+2(| 18/2) = | 40
+| 18 = | 40 noooo
+
+7. attempt 2
+
+2(3x | (4 | (x | 2))) = | 40
+2(3x | (4 | x - 2)) = | 40
+2(3x | 4 - x + 2) = | 40
+6x | 8 - 2x + 4 = | 40
+8x | 4 = | 40
+8x | 4 = | 36 | 4
+8x = | 36
+x = | 36/8
+x = | 9/2
+
+prova real
+
+2(3(| 9/2) | (4 | (| 9/2 | 2))) = | 40
+2(| 21/2 | (4 | 13/2)) = | 40
+2(| 21/2 | (| 5/2)) = | 40
+2(| 21/2 - 5/2) = | 40
+2(| 16/2) = | 40
+| 16 = | 40 noooo
+
+7. attempt 3
+
+2(3x | (4 | (x | 2))) = | 40
+3x | (4 | (x | 2)) = | 20
+3x | 4 - (x | 2) = | 20
+3x | 4 - x + 2 = | 22 + 2
+2x | 4 = | 22
+2x = | 18
+x = | 9
+
+prova real
+
+2(3(| 9) | (4 | (| 9 | 2))) = | 40
+2(| 27 | (4 | (| 11))) = | 40
+2(| 27 | (4 - 11)) = | 40
+2(| 27 + 7) = | 40
+2(| 20) = | 40
+| 40 = | 40
+
+okay, problem. the rules changed again? :( 
+
+3x | 4 - x + 2 = | 22 + 2
+3x | 4 - x = | 22
+if supposing abs(3x) = 4 and x is negative or positive then - x = | 22, and it implies 3x = 66 so no. if x is pleccative then |8 - x = | 22 so x would need to be negative, but it can be 2 signs at once.
+PROVED abs(3x) != 4 
+if supposing abs(3x) < 4 and x is positive then | (3x - 4) - x = | 22 but this implies 3x > 26 so no. if x is negative, | (3x + 4) | abs(x) = | 22, but this implies then we have less than 8 on left side so no . if x is pleccative then | 4 > 3x | 4 > | 8 so the left side cannot get to | 22
+PROVED abs(3x) > 4. so abs(x) > 4/3
+if x is positive then 3x | 4 - x is positive or negative, 3x | 4 is positive and then we pull towards the negatives x, so x can't be positive.
+if x is negative then 3x | 4 is negative then -x become |abs(x) this pull need to be enough to make the total become 22, that means abs(x) > 22 and then abs(3x) > 66, but then abs(x) would need to be abs(x) > 62 and the variable abs(x) would grow and grow and grow, but that's impossible.
+PROVED x is pleccative and abs(x) > |4/3
+that means we have |(3x + 4 - x) = | 22
+3x + 4 - x = 22
+2x + 4 = 18 + 4
+2x = 18
+x = 9
