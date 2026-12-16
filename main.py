@@ -1,3 +1,4 @@
+from decimal import DivisionByZero
 from typing import Literal
 
 from matplotlib import pyplot as plt
@@ -170,7 +171,7 @@ class Expression:
     def apply_solve(self, value: Number) -> Number:
         return self.apply(value).solve()
 
-    def plot(self, limit: float, step: float) -> None:
+    def plot(self, limit: float, step: float, title: str = "") -> None:
         _, ax = plt.subplots()  # type:ignore
         ax.axhline(y=0, color="black", linewidth=1)  # type:ignore
         ax.axvline(x=0, color="black", linewidth=1)  # type:ignore
@@ -178,6 +179,7 @@ class Expression:
         ax.grid(True)  # type:ignore
         ax.set_xlabel("x")  # type:ignore
         ax.set_ylabel("y")  # type:ignore
+        ax.set_title(title)  # type:ignore
         legend_elements = [
             Patch(facecolor=COLOR_TABLE[x][y], label=f"x = {x}; y = {y}")
             for x in SIGNS_LIST
@@ -193,7 +195,11 @@ class Expression:
         x_abs: float = 0
         while x_abs <= limit:
             for sign in SIGNS_LIST:
-                y = equation.apply_solve(Number(sign, x_abs))
+                try:
+                    y = equation.apply_solve(Number(sign, x_abs))
+                except DivisionByZero:
+                    print("division by 0")
+                    continue
                 color = COLOR_TABLE[sign][y.sign]
                 ax.scatter(x_abs, y.value, c=color)  # type:ignore
                 x_abs += step
@@ -286,8 +292,56 @@ def expression_builder(formula: str) -> Expression:
     return Expression(terms, operations)
 
 
+def random_equation(
+    min_value: int = 1,
+    max_value: int = 5,
+    terms_max: int = 1,
+    depth_max: int = 1,
+    deepness: int = 0,
+) -> Expression:
+    import random
+
+    terms: list[Number | Expression] = []
+    operations: list[MATH_OPERATIONS] = []
+    if terms_max == 0:
+        return Expression([], [])
+    if depth_max == deepness:
+        sign = SIGNS_LIST[random.randint(0, 2)]
+        number = random.randint(min_value, max_value)
+        return Expression([Number(sign, number)], [])
+    while True:
+        choice = random.randint(0, 3)
+        if choice == 0:
+            if len(terms) > 0:
+                break
+            else:
+                continue
+        elif choice == 1:
+            sign = SIGNS_LIST[random.randint(0, 2)]
+            number = random.randint(min_value, max_value)
+            terms.append(Number(sign, number))
+        elif choice == 2:
+            sign = SIGNS_LIST[random.randint(0, 2)]
+            terms.append(Number(sign, "x"))
+        else:
+            equation = random_equation(
+                min_value, max_value, terms_max, depth_max, deepness + 1
+            )
+            if len(equation.terms) == 1:
+                terms.append(equation.terms[0])
+            else:
+                terms.append(equation)
+        operations.append(OPERATIONS_LIST[random.randint(0,2)])
+        if len(terms) >= terms_max:
+            break
+    if len(terms) >= len(operations):
+        operations.pop()
+    return Expression(terms, operations)
+
+
 # equation = expression_builder("+2*(+3*+x+|1*(+4+|1*(+x+|2)))")
 # equation = expression_builder("+3*(+2*+x+|1*(+x+|4))+|5")
-equation = expression_builder("+2*+x^+2+|4*+x+-5")
+# equation = expression_builder("+2*+x^+2+|4*+x+-5")
+equation = random_equation(1, 5, 5, 5)
 print(equation)
-equation.plot(10, 0.01)
+equation.plot(10,0.01,str(equation))
