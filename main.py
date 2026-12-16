@@ -6,7 +6,7 @@ from matplotlib.patches import Patch
 MATH_SIGN = Literal["+", "-", "|"]
 MATH_OPERATIONS = Literal["+", "*", "/", "^"]
 SIGNS: list[MATH_SIGN] = ["+", "-", "|"]
-COLOR_TABLE: dict[MATH_SIGN, dict[MATH_SIGN,str]] = {
+COLOR_TABLE: dict[MATH_SIGN, dict[MATH_SIGN, str]] = {
     "+": {
         "+": "#007006",
         "-": "#17eb3a",
@@ -21,6 +21,23 @@ COLOR_TABLE: dict[MATH_SIGN, dict[MATH_SIGN,str]] = {
         "+": "#740000",
         "-": "#eb1717",
         "|": "#ff7f7f",
+    },
+}
+MULTIPLICATION_TABLE: dict[MATH_SIGN, dict[MATH_SIGN, MATH_SIGN]] = {
+    "+": {
+        "+": "+",
+        "-": "-",
+        "|": "|",
+    },
+    "|": {
+        "+": "|",
+        "-": "+",
+        "|": "-",
+    },
+    "-": {
+        "+": "-",
+        "-": "|",
+        "|": "+",
     },
 }
 
@@ -57,13 +74,7 @@ class Number:
         if other.value == "x":
             raise TypeError("the variable x doesn't have a value")
         value = self.value * other.value
-        if self.sign == "+":
-            return Number(other.sign, value)
-        if self.sign != other.sign:
-            return Number("+", value)
-        if self.sign == "-":
-            return Number("|", value)
-        return Number("-", value)
+        return Number(MULTIPLICATION_TABLE[self.sign][other.sign],value)
 
     def __truediv__(self, other: "Number") -> "Number":
         if other.value == "x":
@@ -154,24 +165,24 @@ class Expression:
     def apply_solve(self, value: Number) -> Number:
         return self.apply(value).solve()
 
-    def plot(self,limit:float,step:float) -> None:
-        _, ax = plt.subplots()
-        ax.axhline(y=0, color="black", linewidth=1)
-        ax.axvline(x=0, color="black", linewidth=1)
+    def plot(self, limit: float, step: float) -> None:
+        _, ax = plt.subplots() #type:ignore
+        ax.axhline(y=0, color="black", linewidth=1)  # type:ignore
+        ax.axvline(x=0, color="black", linewidth=1)  # type:ignore
         ax.set_xlim(-1, limit)
-        ax.grid(True)
-        ax.set_xlabel("x")
-        ax.set_ylabel("y")
+        ax.grid(True)  # type:ignore
+        ax.set_xlabel("x")  # type:ignore
+        ax.set_ylabel("y")  # type:ignore
         legend_elements = [
             Patch(facecolor=COLOR_TABLE[x][y], label=f"x = {x}; y = {y}")
             for x in SIGNS
             for y in SIGNS
         ]
-        ax.legend(
+        ax.legend(  # type:ignore
             handles=legend_elements,
             title="Combinação de sinais",
             loc="upper left",
-            bbox_to_anchor=(1.02, 1)
+            bbox_to_anchor=(1.02, 1),
         )
         plt.tight_layout()
         limit = 10
@@ -182,8 +193,8 @@ class Expression:
                 y = equation.apply_solve(Number(sign, x_abs))
                 x_abs += step
                 color = COLOR_TABLE[sign][y.sign]
-                ax.scatter(x_abs, y.value, c=color)
-        plt.show()
+                ax.scatter(x_abs, y.value, c=color)  # type:ignore
+        plt.show()  # type:ignore
 
     def __str__(self) -> str:
         formula = ""
@@ -202,7 +213,7 @@ class Expression:
 # 3(2x | (x | 4)) | 5
 equation = Expression(
     [
-        Number("+",3),
+        Number("+", 3),
         Expression(
             [
                 Number("+", 2),
@@ -223,4 +234,4 @@ equation = Expression(
     ["*", "+"],
 )
 print(equation)
-equation.plot(10,0.01)
+equation.plot(10, 0.01)
