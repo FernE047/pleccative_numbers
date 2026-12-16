@@ -1,4 +1,3 @@
-from decimal import DivisionByZero
 from typing import Literal
 
 from matplotlib import pyplot as plt
@@ -155,10 +154,15 @@ class Expression:
             if index != len(self.operations) and self.operations[index] == "*":
                 terms_add.append(term * terms_mult_or_add[index + 1])
                 skip = True
+            elif index != len(self.operations) and self.operations[index] == "/":
+                terms_add.append(term / terms_mult_or_add[index + 1])
+                skip = True
             else:
                 terms_add.append(term)
         while "*" in self.operations:
             self.operations.remove("*")
+        while "/" in self.operations:
+            self.operations.remove("/")
         if len(terms_add) == 1:
             return terms_add[0]
         total = terms_add[0]
@@ -197,8 +201,9 @@ class Expression:
             for sign in SIGNS_LIST:
                 try:
                     y = equation.apply_solve(Number(sign, x_abs))
-                except DivisionByZero:
+                except ZeroDivisionError:
                     print("division by 0")
+                    x_abs += step
                     continue
                 color = COLOR_TABLE[sign][y.sign]
                 ax.scatter(x_abs, y.value, c=color)  # type:ignore
@@ -342,6 +347,7 @@ def random_equation(
 # equation = expression_builder("+2*(+3*+x+|1*(+4+|1*(+x+|2)))")
 # equation = expression_builder("+3*(+2*+x+|1*(+x+|4))+|5")
 # equation = expression_builder("+2*+x^+2+|4*+x+-5")
-equation = random_equation(1, 5, 5, 5)
+# equation = random_equation(1, 5, 5, 5)
+equation = expression_builder("+1/+x")
 print(equation)
 equation.plot(10,0.01,str(equation))
