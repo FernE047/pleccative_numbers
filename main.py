@@ -5,7 +5,8 @@ from matplotlib.patches import Patch
 
 MATH_SIGN = Literal["+", "-", "|"]
 MATH_OPERATIONS = Literal["+", "*", "/", "^"]
-SIGNS: list[MATH_SIGN] = ["+", "-", "|"]
+OPERATIONS_LIST: list[MATH_OPERATIONS] = ["+", "*", "/", "^"]
+SIGNS_LIST: list[MATH_SIGN] = ["+", "-", "|"]
 COLOR_TABLE: dict[MATH_SIGN, dict[MATH_SIGN, str]] = {
     "+": {
         "+": "#007006",
@@ -74,7 +75,7 @@ class Number:
         if other.value == "x":
             raise TypeError("the variable x doesn't have a value")
         value = self.value * other.value
-        return Number(MULTIPLICATION_TABLE[self.sign][other.sign],value)
+        return Number(MULTIPLICATION_TABLE[self.sign][other.sign], value)
 
     def __truediv__(self, other: "Number") -> "Number":
         if other.value == "x":
@@ -93,6 +94,10 @@ class Number:
         return total
 
     def __str__(self) -> str:
+        if self.value == "x":
+            return f"{self.sign}{self.value}"
+        if isinstance(self.value, float) and float.is_integer(self.value):
+            return f"{self.sign}{int(self.value)}"
         return f"{self.sign}{self.value}"
 
 
@@ -166,7 +171,7 @@ class Expression:
         return self.apply(value).solve()
 
     def plot(self, limit: float, step: float) -> None:
-        _, ax = plt.subplots() #type:ignore
+        _, ax = plt.subplots()  # type:ignore
         ax.axhline(y=0, color="black", linewidth=1)  # type:ignore
         ax.axvline(x=0, color="black", linewidth=1)  # type:ignore
         ax.set_xlim(-1, limit)
@@ -175,8 +180,8 @@ class Expression:
         ax.set_ylabel("y")  # type:ignore
         legend_elements = [
             Patch(facecolor=COLOR_TABLE[x][y], label=f"x = {x}; y = {y}")
-            for x in SIGNS
-            for y in SIGNS
+            for x in SIGNS_LIST
+            for y in SIGNS_LIST
         ]
         ax.legend(  # type:ignore
             handles=legend_elements,
@@ -185,15 +190,13 @@ class Expression:
             bbox_to_anchor=(1.02, 1),
         )
         plt.tight_layout()
-        limit = 10
-        step = 0.01
-        for sign in SIGNS:
-            x_abs: float = 0
-            while x_abs <= limit:
+        x_abs: float = 0
+        while x_abs <= limit:
+            for sign in SIGNS_LIST:
                 y = equation.apply_solve(Number(sign, x_abs))
-                x_abs += step
                 color = COLOR_TABLE[sign][y.sign]
                 ax.scatter(x_abs, y.value, c=color)  # type:ignore
+                x_abs += step
         plt.show()  # type:ignore
 
     def __str__(self) -> str:
@@ -208,30 +211,83 @@ class Expression:
         return formula
 
 
-# equation = Expression([Number("+",2),Number("+","x"),Number("+",2),Number("|",4),Number("+","x"),Number("-",10),],["*", "^", "+", "*", "+"],)# +2x²|4x-5
-# equation = Expression([Number("+", 2),Expression([Number("+", 3),Number("+", "x"),Number("|", 1),Expression([Number("+", 4),Number("|", 1),Expression([Number("+", "x"),Number("|", 2),],["+"],),],["+", "*"],),],["*", "+", "*"],),],["*"],)  # 2(3x | (4 | (x | 2)))
-# 3(2x | (x | 4)) | 5
-equation = Expression(
-    [
-        Number("+", 3),
-        Expression(
-            [
-                Number("+", 2),
-                Number("+", "x"),
-                Number("|", 1),
-                Expression(
-                    [
-                        Number("+", "x"),
-                        Number("|", 4),
-                    ],
-                    ["+"],
-                ),
-            ],
-            ["*", "+", "*"],
-        ),
-        Number("|", 5),
-    ],
-    ["*", "+"],
-)
+def expression_builder(formula: str) -> Expression:
+    if not formula:
+        return Expression([], [])
+    index = 0
+    terms: list[Number | Expression] = []
+    operations: list[MATH_OPERATIONS] = []
+    digits = "0123456789.x"
+    waits_sign = True
+    waits_number = False
+    sign: MATH_SIGN = "+"
+    number = ""
+    while index < len(formula):
+        char = formula[index]
+        if char == "(":
+            expression = expression_builder(formula[index + 1 :])
+            terms.append(expression)
+            index += len(str(expression)) + 2
+            waits_number = True
+            waits_sign = False
+            continue
+        if char == ")":
+            if waits_number and number:
+                value: float | Literal["x"] = 0
+                if number == "x":
+                    value = "x"
+                else:
+                    value = float(number)
+                terms.append(Number(sign, value))
+            return Expression(terms, operations)
+        if waits_sign:
+            if char not in SIGNS_LIST:
+                raise TypeError(f"expect sign at {formula}, index {index}")
+            sign = char  # type:ignore
+            waits_sign = False
+            waits_number = True
+            index += 1
+            continue
+        if waits_number:
+            if char == "x":
+                number = "x"
+                index += 1
+                continue
+            if char in digits:
+                number += char
+                waits_sign = False
+                waits_number = True
+                index += 1
+                continue
+            if char in OPERATIONS_LIST:
+                if number:
+                    value = 0
+                    if number == "x":
+                        value = "x"
+                    else:
+                        value = float(number)
+                    terms.append(Number(sign, value))
+                sign = "+"
+                number = ""
+                operations.append(char)  # type: ignore
+                waits_sign = True
+                waits_number = False
+                index += 1
+                continue
+            raise TypeError(f"expect number or operation at {formula}, index {index}")
+        raise TypeError(f"unknown char at {formula}, index {index}")
+    if waits_number and number:
+        value = 0
+        if number == "x":
+            value = "x"
+        else:
+            value = float(number)
+        terms.append(Number(sign, value))
+    return Expression(terms, operations)
+
+
+# equation = expression_builder("+2*(+3*+x+|1*(+4+|1*(+x+|2)))")
+# equation = expression_builder("+3*(+2*+x+|1*(+x+|4))+|5")
+equation = expression_builder("+2*+x^+2+|4*+x+-5")
 print(equation)
 equation.plot(10, 0.01)
