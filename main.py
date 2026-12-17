@@ -48,14 +48,14 @@ class Number:
         self.sign: MATH_SIGN = sign
         self.value: float | Literal["x"] = value
 
-    def apply(self, number: "Numbers") -> "Numbers":
+    def apply(self, number: "Number|Superposition") -> "Number|Superposition":
         if isinstance(number, Number):
             if self.value == "x":
                 return Number(number.sign, number.value)
             return self.copy()
         return number.copy()
 
-    def __add__(self, other: "Numbers") -> "Numbers":
+    def __add__(self, other: "Number|Superposition") -> "Number|Superposition":
         if isinstance(other, Number):
             if self.value == "x":
                 raise TypeError("the variable x doesn't have a value")
@@ -68,7 +68,9 @@ class Number:
             return Number(other.sign, other.value - self.value)
         return other + self
 
-    def __sub__(self, other: "Numbers") -> "Numbers":
+    def __sub__(self, other: "Number|Superposition|Expression") -> "Number|Superposition":
+        if isinstance(other, Expression):
+            raise TypeError("an expression can't subtract")
         if isinstance(other, Number):
             if self.value == "x":
                 raise TypeError("the variable x doesn't have a value")
@@ -78,7 +80,7 @@ class Number:
                 return Number(self.sign, self.value + other.value)
             if self.value >= other.value:
                 return Number(self.sign, self.value - other.value)
-            results: set[Number] = set()
+            results: set[Number|Expression] = set()
             value = abs(self.value - other.value)
             for sign in SIGNS_LIST:
                 if sign == self.sign:
@@ -93,10 +95,13 @@ class Number:
             else:
                 results.union(result.results)
         if len(results) == 1:
-            return next(iter(results))
+            number = next(iter(results))
+            if isinstance(number, Expression):
+                raise TypeError("an expression can't be the return of a subtract")
+            return number
         return Superposition(results)
 
-    def __mul__(self, other: "Numbers") -> "Numbers":
+    def __mul__(self, other: "Number|Superposition") -> "Number|Superposition":
         if isinstance(other, Number):
             if self.value == "x":
                 raise TypeError("the variable x doesn't have a value")
@@ -104,54 +109,69 @@ class Number:
                 raise TypeError("the variable x doesn't have a value")
             value = self.value * other.value
             return Number(MULTIPLICATION_TABLE[self.sign][other.sign], value)
-        results: set[Number] = set()
+        results: set[Number|Expression] = set()
         for number in other.results:
+            if isinstance(number, Expression):
+                raise TypeError("an expression can't multiply")
             result = self * number
             if isinstance(result, Number):
                 results.add(result)
             else:
                 results.union(result.results)
         if len(results) == 1:
-            return next(iter(results))
+            number = next(iter(results))
+            if isinstance(number, Expression):
+                raise TypeError("an expression can't be the return of a subtract")
+            return number
         return Superposition(results)
 
-    def __truediv__(self, other: "Numbers") -> "Numbers":
+    def __truediv__(self, other: "Number|Superposition") -> "Number|Superposition":
         if isinstance(other, Number):
             if other.value == "x":
                 raise TypeError("the variable x doesn't have a value")
             return self * Number(other.sign, 1 / other.value)
-        results: set[Number] = set()
+        results: set[Number|Expression] = set()
         for number in other.results:
+            if isinstance(number, Expression):
+                raise TypeError("an expression can't divide")
             result = self / number
             if isinstance(result, Number):
                 results.add(result)
             else:
                 results.union(result.results)
         if len(results) == 1:
-            return next(iter(results))
+            number = next(iter(results))
+            if isinstance(number, Expression):
+                raise TypeError("an expression can't be the return of a subtract")
+            return number
         return Superposition(results)
 
-    def __pow__(self, other: "Numbers") -> "Numbers":
+    def __pow__(self, other: "Number|Superposition") -> "Number|Superposition":
         if isinstance(other, Number):
             if other.sign != "+":
                 raise TypeError("we only allow power to sign + for now")
-            if isinstance(other.value,float) and not other.value.is_integer():
+            if isinstance(other.value, float) and not other.value.is_integer():
                 raise TypeError("we only allow integer values for now")
             pot = 0
             pot = int(other.value)
-            total: Numbers = Number("+", 1)
+            total: Number | Superposition = Number("+", 1)
             for _ in range(pot):
                 total *= self
             return total
-        results: set[Number] = set()
+        results: set[Number|Expression] = set()
         for number in other.results:
-            result = self ** number
+            if isinstance(number, Expression):
+                raise TypeError("an expression can't exponentiate")
+            result = self**number
             if isinstance(result, Number):
                 results.add(result)
             else:
                 results.union(result.results)
         if len(results) == 1:
-            return next(iter(results))
+            number = next(iter(results))
+            if isinstance(number, Expression):
+                raise TypeError("an expression can't be the return of a subtract")
+            return number
         return Superposition(results)
 
     def __str__(self) -> str:
@@ -161,44 +181,62 @@ class Number:
             return f"{self.sign}{int(self.value)}"
         return f"{self.sign}{self.value}"
 
-    def __eq__(self, other:object) -> bool:
-        if not isinstance(other,Number):
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Number):
             return False
         if self.sign != other.sign:
             return False
         return self.value == other.value
 
+    def __ne__(self, other: object) -> bool:
+        return not self == other
+
     def __hash__(self) -> int:
         return hash(str(self))
 
     def copy(self) -> "Number":
-        return Number(self.sign,self.value)
+        return Number(self.sign, self.value)
 
 
 class Superposition:
-    def __init__(self, results: set[Number]) -> None:
+    def __init__(self, results: set["Number|Expression"]) -> None:
         self.results = results
 
-    def apply(self, number: "Numbers") -> "Numbers":
+    def apply(self, number: "Number|Superposition") -> "Superposition":
+        results: set[Number | Expression] = set()
+        for result in self.results:
+            result.apply(number)
+            results.add(result.copy())
+        return Superposition(results)
+
+    def solve(self) -> "Number|Superposition":
+        results: set[Number|Expression] = set()
+        for result in self.results:
+            if isinstance(result, Expression):
+                solution = result.solve()
+                if isinstance(solution, Superposition):
+                    results = results.union(solution.results)
+                    continue
+            results.add(result.copy())
+        return Superposition(results)
+
+    def __add__(self, other: "Number|Superposition") -> "Number|Superposition":
         raise NotImplementedError("not implemented yet")  # TODO
 
-    def __add__(self, other: "Numbers") -> "Numbers":
+    def __sub__(self, other: "Number|Superposition") -> "Number|Superposition":
         raise NotImplementedError("not implemented yet")  # TODO
 
-    def __sub__(self, other: "Numbers") -> "Numbers":
+    def __mul__(self, other: "Number|Superposition") -> "Number|Superposition":
         raise NotImplementedError("not implemented yet")  # TODO
 
-    def __mul__(self, other: "Numbers") -> "Numbers":
+    def __truediv__(self, other: "Number|Superposition") -> "Number|Superposition":
         raise NotImplementedError("not implemented yet")  # TODO
 
-    def __truediv__(self, other: "Numbers") -> "Numbers":
-        raise NotImplementedError("not implemented yet")  # TODO
-
-    def __pow__(self, other: "Numbers") -> "Numbers":
+    def __pow__(self, other: "Number|Superposition") -> "Number|Superposition":
         raise NotImplementedError("not implemented yet")  # TODO
 
     def copy(self) -> "Superposition":
-        results: set[Number] = set()
+        results: set[Number|Expression] = set()
         for result in self.results:
             results.add(result.copy())
         return Superposition(results)
@@ -207,13 +245,24 @@ class Superposition:
         terms = ",".join([str(r) for r in self.results])
         return f"{{{terms}}}"
 
-Numbers = Number | Superposition
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Superposition):
+            return False
+        if len(self.results) != len(other.results):
+            return False
+        for r_01, r_02 in zip(self.results, other.results):
+            if r_01 != r_02:
+                return False
+        return True
+
+    def __ne__(self, other: object) -> bool:
+        return not self == other
 
 
 class Expression:
     def __init__(
         self,
-        terms: list["Numbers|Expression"],
+        terms: list["Number|Superposition|Expression"],
         operations: list[MATH_OPERATIONS],
     ) -> None:
         self.terms = terms
@@ -221,22 +270,22 @@ class Expression:
         if len(self.terms) != len(self.operations) + 1:
             raise TypeError("there must be exactly one less operation than terms")
 
-    def apply(self, value: Numbers) -> "Expression":
-        new_terms: list[Expression | Numbers] = []
+    def apply(self, value: Number | Superposition) -> "Expression":
+        new_terms: list[Expression | Number | Superposition] = []
         for term in self.terms:
             new_terms.append(term.apply(value))
         return Expression(new_terms, self.operations.copy())
 
-    def solve(self) -> Numbers:
-        terms_solved: list[Numbers] = []
+    def solve(self) -> Number | Superposition:
+        terms_solved: list[Number | Superposition] = []
         for term in self.terms:
-            if isinstance(term, Expression):
+            if not isinstance(term, Number):
                 terms_solved.append(term.solve())
             else:
                 terms_solved.append(term)
         if len(terms_solved) == 1:
             return terms_solved[0]
-        terms_mult_or_add: list[Numbers] = []
+        terms_mult_or_add: list[Number | Superposition] = []
         skip = False
         for index, term in enumerate(terms_solved):
             if skip:
@@ -251,7 +300,7 @@ class Expression:
             self.operations.remove("^")
         if len(terms_mult_or_add) == 1:
             return terms_mult_or_add[0]
-        terms_add: list[Numbers] = []
+        terms_add: list[Number | Superposition] = []
         skip = False
         for index, term in enumerate(terms_mult_or_add):
             if skip:
@@ -281,7 +330,7 @@ class Expression:
                 total -= term
         return total
 
-    def apply_solve(self, value: Numbers) -> Numbers:
+    def apply_solve(self, value: Number | Superposition) -> Number | Superposition:
         return self.apply(value).solve()
 
     def plot(self, limit: float, step: float, title: str = "") -> None:
@@ -336,12 +385,36 @@ class Expression:
                 formula += str(term)
         return formula
 
+    def copy(self) -> "Expression":
+        terms = [t.copy() for t in self.terms]
+        return Expression(terms, self.operations.copy())
+
+    def __ne__(self, other: object) -> bool:
+        return not self == other
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Expression):
+            return False
+        if len(self.operations) != len(other.operations):
+            return False
+        if len(self.terms) != len(other.terms):
+            return False
+        for op_01, op_02 in zip(self.operations, other.operations):
+            if op_01 != op_02:
+                return False
+        for terms_01, terms_02 in zip(self.terms, other.terms):
+            if terms_01 != terms_02:
+                return False
+        return True
+
+    def __hash__(self) -> int:
+        return hash(str(self))
 
 def expression_builder(formula: str) -> Expression:
     if not formula:
         return Expression([], [])
     index = 0
-    terms: list[Numbers | Expression] = []
+    terms: list[Number | Superposition | Expression] = []
     operations: list[MATH_OPERATIONS] = []
     digits = "0123456789.x"
     waits_sign = True
@@ -421,7 +494,7 @@ def random_equation(
 ) -> Expression:
     import random
 
-    terms: list[Numbers | Expression] = []
+    terms: list[Number | Superposition | Expression] = []
     operations: list[MATH_OPERATIONS] = []
     if terms_max == 0:
         return Expression([], [])
