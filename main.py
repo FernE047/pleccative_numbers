@@ -60,14 +60,20 @@ class Number:
             raise TypeError("the variable x doesn't have a value")
         if self.sign == other.sign:
             return Number(self.sign, self.value + other.value)
-        elif self.value > other.value:
+        elif self.value >= other.value:
             return Number(self.sign, self.value - other.value)
         return Number(other.sign, other.value - self.value)
 
-    def __sub__(self, other: "Number") -> None:
-        raise NotImplementedError(
-            "subtraction on pleccatives can give two valid answers"
-        )
+    def __sub__(self, other: "Number") -> "Number":
+        if self.value == "x":
+            raise TypeError("the variable x doesn't have a value")
+        if other.value == "x":
+            raise TypeError("the variable x doesn't have a value")
+        if self.sign != other.sign:
+            return Number(self.sign, self.value + other.value)
+        if self.value >= other.value:
+            return Number(self.sign, self.value - other.value)
+        raise NotImplementedError("superposition not implemented yet")
 
     def __mul__(self, other: "Number") -> "Number":
         if self.value == "x":
@@ -336,7 +342,7 @@ def random_equation(
                 terms.append(equation.terms[0])
             else:
                 terms.append(equation)
-        operations.append(OPERATIONS_LIST[random.randint(0,2)])
+        operations.append(OPERATIONS_LIST[random.randint(0, 2)])
         if len(terms) >= terms_max:
             break
     if len(terms) >= len(operations):
@@ -350,4 +356,4 @@ def random_equation(
 # equation = random_equation(1, 5, 5, 5)
 equation = expression_builder("+1/+x")
 print(equation)
-equation.plot(10,0.01,str(equation))
+equation.plot(10, 0.01, str(equation))
